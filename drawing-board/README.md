@@ -428,8 +428,9 @@ current direct-journey acceptance steps and every explicitly unfinished step; do
 until those steps are observed.
 
 The workshop scope is the README's loop: Codespace, sign-in, installed Skill, approved root Compile, boot,
-private-repository publication, command-line deploy to Render and Neon, Revyl phone previews, and ordinary source
-iteration saved to the same repository. A separate Plan web editor,
+private-repository publication, the first deploy in `DEPLOY.md` through Render's dashboard Blueprint and a Neon
+database (command-line deploy stays optional), Revyl phone previews, and ordinary source iteration saved to the same
+repository. A separate Plan web editor,
 public plugin promotion, and completion of all realization gaps are not prerequisites. The existing web surface
 supplies access and credentials; an explorable read-only Plan view can improve independently.
 
