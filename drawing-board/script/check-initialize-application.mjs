@@ -140,6 +140,43 @@ try {
   const expected = filesystemInventory(applicationRoot, expectedPaths);
 
   copyApplication("custom-application");
+  const screenPrefix = ".firstdraft/design/sketches";
+  const board = {
+    screens: [{id: "plants", name: "Plants", source: "pages/plants.html"}],
+    assets: ["styles/shared.css", "assets/leaves.png", "assets/label.woff2"],
+  };
+  const screenFiles = new Map([
+    ["board.json", JSON.stringify(board) + "\n"],
+    ["pages/plants.html", "<main>Plants</main>\r\n"],
+    ["styles/shared.css", "main { color: green; }\n"],
+    ["assets/leaves.png", Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])],
+    ["assets/label.woff2", Buffer.alloc(16 * 1024 * 1024 + 1, 0x57)],
+  ]);
+  for (const ignoresFirstDraft of [true, false]) {
+    const destination = ignoresFirstDraft ? "screens-ignored" : "screens-tracked";
+    const screenApp = copyApplication(destination);
+    if (!ignoresFirstDraft) writeAt(screenApp, ".gitignore", "/.env*\n/config/*.key\n/node_modules\n");
+    writeAt(screenApp, "app/models/.keep", "");
+    for (const [name, bytes] of screenFiles) writeAt(screenApp, `${screenPrefix}/${name}`, bytes, 0o600);
+
+    const extra = `${screenPrefix}/unlisted.css`;
+    writeAt(screenApp, extra, "local file\n");
+    const rejected = runInitializer(destination);
+    assert.notEqual(rejected.status, 0, "an undeclared screen file must stop initialization");
+    assert.equal(fs.readFileSync(path.join(screenApp, extra), "utf8"), "local file\n");
+    assert.equal(fs.existsSync(path.join(screenApp, ".git")), false);
+    fs.unlinkSync(path.join(screenApp, extra));
+
+    const paths = [...expectedPaths, "app/models/.keep", ...Array.from(screenFiles.keys(), (name) => `${screenPrefix}/${name}`)].sort();
+    const before = filesystemInventory(screenApp, paths);
+    const initializedScreens = runInitializer(destination, {GIT_TRACE: "1"});
+    assert.equal(initializedScreens.status, 0, initializedScreens.stderr);
+    const committed = committedInventory(screenApp, path.join(screenApp, ".git"));
+    assertSameInventory(before, committed, "Nested screen bundle");
+    assert.equal(committed.find((file) => file.path === `${screenPrefix}/assets/label.woff2`).mode, "100644");
+    assert.equal(execFileSync("git", ["-C", screenApp, "status", "--porcelain"], {encoding: "utf8"}), "");
+  }
+
   const envApplication = copyApplication("env-application");
   writeAt(envApplication, ".env", "SECRET=do-not-commit\n", 0o600);
   const keyApplication = copyApplication("key-application");
