@@ -161,6 +161,14 @@ ruby_version="$(docker exec "${container}" ruby -e 'print RUBY_VERSION')"
 }
 echo "Ruby ${ruby_version} passed."
 
+expected_node="$(node -p 'require(process.argv[1]).features["ghcr.io/devcontainers/features/node:1"].version' "${repo_root}/../image/.devcontainer.json")"
+node_version="$(docker exec "${container}" node --version)"
+[[ -n "${expected_node}" && "${node_version}" == "v${expected_node}" ]] || {
+  echo "The published image uses Node ${node_version}, expected v${expected_node} from its configuration." >&2
+  exit 1
+}
+echo "Node ${node_version} passed."
+
 psql_version="$(docker exec "${container}" psql --version)"
 pg_dump_version="$(docker exec "${container}" pg_dump --version)"
 printf '%s\n%s\n' "${psql_version}" "${pg_dump_version}"
