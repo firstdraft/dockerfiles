@@ -53,7 +53,7 @@ The accepted cross-repository sequence and its safety boundaries live in
 | Drawing Board `bin/` | Installation diagnostics and optional Plan review |
 | Drawing Board `script/initialize-application` and inventory modules | Nested application's initial Git checkpoint |
 | Drawing Board `script/refresh-codespaces-private-port` | Existing Codespaces attachment behavior |
-| `image/` | Dockerfile, locked build Features and the historical published-image receipt |
+| `image/` | Dockerfile, locked build Features and the receipt for the workspace image the template uses |
 | `action.yml` | Source checks and two installation smokes in the exact caller checkout's Dev Container |
 | `image/action.yml`, `image/verify/action.yml` | Authorized image build, then AMD64 runtime / ARM64 metadata verification in a dependent job |
 | `script/check*` | Source, credential, installation, preservation, workshop-helper and Git-initialization checks |
@@ -83,9 +83,9 @@ modules directly and keep their fixtures in temporary directories. They do not n
 
 Drawing Board's `contract` job checks out GitHub's exact PR merge candidate (or the pushed main commit), then calls
 `firstdraft/dockerfiles/drawing-board` at one full commit SHA. The action copies its `script/` and `image/` into an
-owned ignored `tmp/` directory only in that disposable CI checkout, starts the actual candidate Dev Container with
-the existing pinned `devcontainers/ci` action, and runs source checks plus the installation smoke twice. An always
-step removes only that temporary directory. No maintainer code is committed to the template or retained in a
+owned ignored `tmp/` directory in that disposable CI checkout and fetches the public recipe commit recorded in the
+receipt. It starts the candidate Dev Container with the pinned `devcontainers/ci` action and runs the source checks
+and the installation smoke twice. A final cleanup step removes the temporary directory. No maintainer code is committed to the template or retained in a
 student planning archive. Keep the original check name and read-only token permissions in the caller.
 
 This repository's own workflow tests changes against the explicit Drawing Board SHA in
@@ -199,10 +199,12 @@ requirement. To update the image:
 1. change `image/Dockerfile` or `image/.devcontainer.json` in this repository;
 2. let the current Dev Container CLI regenerate `image/.devcontainer-lock.json`, then review every
    resolved Feature version and digest rather than editing the lock by hand;
-3. after separate publication approval, update both Board image-action pins to the merged maintainer revision and
-   push one Board `devcontainer-image-candidate-safe-<short-sha>` tag (or use its existing manual dispatch);
-4. verify both image platforms, then record the reviewed receipt and immutable digest, including the Board caller
-   revision and exact dockerfiles image-source revision; update the receipt checker for that successor provenance;
+3. after separate publication approval, update both Board image-action pins to the merged maintainer revision.
+   Dispatch the image workflow from Board `main` once the pins merge, or publish from a retained
+   `devcontainer-image-candidate-safe-<short-sha>` tag. Future CI checkouts need the original Board commit.
+4. verify both image platforms and record the immutable digest, Board caller revision and exact dockerfiles recipe
+   revision in `image/receipt.json`. Record the successful workflow attempt and hash that attempt's original log
+   archive from GitHub's Actions API.
 5. prove a credential-free manifest read by immutable digest and update the receipt's observation; and
 6. run the contracts, the built-container smoke twice, and one fresh non-prebuilt Codespace comparison before
    calling the successor digest qualified for the ordinary template.
@@ -215,14 +217,16 @@ GitHub-tunneled development environment; client authentication remains key-only 
 supersedes the per-container-host-key experiment, but does not approve consumption of its quarantined package.
 
 The candidate workflow remains Board-owned and uses its existing package-write job token. Its SHA-pinned build
-and verification actions live here; they do not move a stable or `latest` tag. Keep verification in a separate job
-with `needs: build`, because `devcontainers/ci` pushes during the build job's post phase. No image was published
-during this relocation.
-The consumed image's receipt binds its build inputs to the source commit, source tree, workflow run, platforms,
-and manifest digest. The August receipt verifies its build inputs against Drawing Board history. This directory
-holds the recipe for the next build. Its Ruby and locked Features can advance while the published template and its
-installation smoke keep using the recorded image. The current receipt records both
-anonymous access and the retained comparison Codespace as passed. That exact Codespace also proved that
+and verification actions live here. The build publishes a tag for the Board commit.
+Keep verification in a separate job with `needs: build`, because `devcontainers/ci` pushes during the build job's post phase.
+The receipt binds the publishing workflow in Drawing Board and its image recipe in dockerfiles to their original Git
+commits, trees and input bytes. It also records the platform digests, the installed AMD64 Ruby and PostgreSQL clients,
+anonymous registry access and the fresh Codespace comparison. The next recipe can advance independently while the
+template and installation check still use the qualified image.
+Full-history CI verifies each source file at its recorded Git commit. A local mount without that history checks
+the template's runtime pins against the recorded Codespace versions. The installation smoke checks the running tools.
+
+The August comparison Codespace proved that
 `script/selenium` resolves the Compose project from its runtime container identity; no speculative fallback was
 needed. The helper remains in use by `script/application-smoke` for the optional nested application and by
 `script/devcontainer-smoke` to verify that workspace setup has not started Selenium. Root-adopted applications use
@@ -310,7 +314,8 @@ fallback.
 Review tools weekly as well as during releases. Fresh setup already selects the vendors' latest public Claude and
 Codex releases, and the First Draft plugin its catalog offers; verify those installers still work with the
 template. Review the pinned Render, Neon and Revyl CLIs, Ruby, Node, PostgreSQL, Dev Container Features, GitHub CLI, and Selenium/image
-dependencies against their official releases. Render and Revyl pins carry each Linux asset's published SHA-256;
+dependencies against their official releases. Render and Revyl pins carry each Linux asset's published SHA-256.
+Setup retries a failed GitHub release download once with a fresh redirect and checks the same digest before installation.
 Revyl stays on the laptop kit's version unless the kit moves. Prepare small compatible updates and run the checks for the affected surface. A runtime pin must continue
 to match generated Foundations; record a concrete compatibility reason when retaining an older version.
 

@@ -17,8 +17,11 @@ runs:
         set -euo pipefail
         mkdir -p tmp
         directory="$(mktemp -d tmp/drawing-board-checks.XXXXXX)"
-        cp -R "$CHECKS_SOURCE/script" "$CHECKS_SOURCE/image" "$directory/"
         echo "directory=$directory" >> "$GITHUB_OUTPUT"
+        cp -R "$CHECKS_SOURCE/script" "$CHECKS_SOURCE/image" "$directory/"
+        recipe="$(jq -er '.recipe.commit | select(test("^[0-9a-f]{40}$"))' "$CHECKS_SOURCE/image/receipt.json")"
+        git init --quiet "$directory/published-recipe"
+        git -C "$directory/published-recipe" fetch --quiet --no-tags --depth=1 https://github.com/firstdraft/dockerfiles.git "$recipe"
     # Buildx 0.37.2 refuses the Dev Containers CLI's Compose build of its generated Dockerfile
     # (devcontainers/cli#1320). Keep 0.37.1, on the runner's own Docker engine, until a CLI
     # release fixes that.
