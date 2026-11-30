@@ -38,8 +38,9 @@ codespace** route starts without a remote. Inspect and commit the staged baselin
 the [Codespaces publication API](https://github.com/firstdraft/drawing-board/blob/main/AGENTS.md#save-the-app-to-github) to the user's own private repository before
 setup or edits. Preserve and use an existing remote when the user chooses
 repository-first creation. Do not run the nested initializer or application smoke after root adoption, including their
-relocated copies. For Plan-only Projects, the optional `--output ./application` mode keeps an ignored, separate
-nested application. Its initializer remains a student tool; its optional `script/application-smoke` qualification runner lives here and is not needed by students. **Compile and publish through First Draft** selects the separate
+relocated copies. The optional `--output ./application` mode keeps an ignored, separate nested application.
+Its initializer commits the reviewed Screens when supplied. Students run the initializer before setup.
+The optional nested `script/application-smoke` runner lives here. **Compile and publish through First Draft** selects the separate
 `--github` Publication mode; **Create GitHub repository** saves the existing workspace and does not Compile again.
 The accepted cross-repository sequence and its safety boundaries live in
 [DIRECT_COMPILATION_PLAN.md](docs/DIRECT_COMPILATION_PLAN.md).
@@ -61,11 +62,11 @@ The accepted cross-repository sequence and its safety boundaries live in
 | `script/application-smoke`, `script/selenium` | Optional nested-app qualification; not the root materialization path |
 | `docs/` | Relocation inventory and retained investigation/qualification evidence |
 
-The nested initializer follows the generated application's own ignore rules. The only artifact-owned paths allowed to
-bypass those rules are `.firstdraft/submitted-foundation-plan.json` and `.firstdraft/gaps.json`. Any other ignored
-path is preserved and stops initialization; a future generated ignored file must update this narrow allowlist and
-its exact-byte fixture in the same coordinated release. Canonical `0644` and `0755` modes are part of the generated
-artifact contract; a mismatch requires a fresh compile into an absent directory rather than local mode repair.
+The nested initializer follows the generated application's ignore rules. It explicitly stages the submitted Plan,
+GapSet, and any delivered `.firstdraft/design/sketches/board.json` with the HTML and assets it declares. Other
+ignored files stop initialization and stay on disk. The first commit preserves the delivered bytes. Compiler
+artifact files have canonical `0644` or `0755` modes. The CLI writes screen copies under the user's umask, and
+Git stores them as non-executable files.
 A mode mismatch aborts initialization before the nested repository exists. Preserve that directory under the
 Drawing Board's ignored, bind-mounted `tmp/` before recompiling; never use `/tmp` or the container home, and never
 delete or overwrite it to manufacture an absent destination.
