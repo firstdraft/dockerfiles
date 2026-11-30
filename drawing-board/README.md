@@ -40,8 +40,7 @@ setup or edits. Preserve and use an existing remote when the user chooses
 repository-first creation. Do not run the nested initializer or application smoke after root adoption, including their
 relocated copies. The optional `--output ./application` mode keeps an ignored, separate nested application.
 Its initializer commits the reviewed Screens when supplied. Students run the initializer before setup.
-The optional nested `script/application-smoke` runner lives here. **Compile and publish through First Draft** selects the separate
-`--github` Publication mode; **Create GitHub repository** saves the existing workspace and does not Compile again.
+The optional nested `script/application-smoke` runner lives here. **Create GitHub repository** saves the existing workspace.
 The accepted cross-repository sequence and its safety boundaries live in
 [DIRECT_COMPILATION_PLAN.md](docs/DIRECT_COMPILATION_PLAN.md).
 

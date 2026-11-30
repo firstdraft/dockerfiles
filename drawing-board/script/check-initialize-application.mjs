@@ -156,6 +156,7 @@ try {
     const destination = ignoresFirstDraft ? "screens-ignored" : "screens-tracked";
     const screenApp = copyApplication(destination);
     if (!ignoresFirstDraft) writeAt(screenApp, ".gitignore", "/.env*\n/config/*.key\n/node_modules\n");
+    writeAt(screenApp, "app/models/.keep", "");
     for (const [name, bytes] of screenFiles) writeAt(screenApp, `${screenPrefix}/${name}`, bytes, 0o600);
 
     const extra = `${screenPrefix}/unlisted.css`;
@@ -166,9 +167,9 @@ try {
     assert.equal(fs.existsSync(path.join(screenApp, ".git")), false);
     fs.unlinkSync(path.join(screenApp, extra));
 
-    const paths = [...expectedPaths, ...Array.from(screenFiles.keys(), (name) => `${screenPrefix}/${name}`)].sort();
+    const paths = [...expectedPaths, "app/models/.keep", ...Array.from(screenFiles.keys(), (name) => `${screenPrefix}/${name}`)].sort();
     const before = filesystemInventory(screenApp, paths);
-    const initializedScreens = runInitializer(destination);
+    const initializedScreens = runInitializer(destination, {GIT_TRACE: "1"});
     assert.equal(initializedScreens.status, 0, initializedScreens.stderr);
     const committed = committedInventory(screenApp, path.join(screenApp, ".git"));
     assertSameInventory(before, committed, "Nested screen bundle");
