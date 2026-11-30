@@ -102,11 +102,19 @@ if (args.length === 2) {
   assert.equal(args[1], "-o");
   const downloads = ${JSON.stringify(downloads)};
   const assets = ${JSON.stringify(fixtureAssets)};
+  const requested = new URL(args[3]);
+  const pinnedUrl = requested.origin + requested.pathname;
   const tool = Object.keys(downloads).find((name) =>
-    new RegExp("^" + downloads[name].replace(/[.]/g, "[.]") + "(amd64|arm64)" + (name === "render" ? "[.]zip" : "") + "$").test(args[3]));
+    new RegExp("^" + downloads[name].replace(/[.]/g, "[.]") + "(amd64|arm64)" + (name === "render" ? "[.]zip" : "") + "$").test(pinnedUrl));
   assert(tool, "Only the pinned Render and Revyl release assets may be downloaded: " + args[3]);
-  writeFileSync(args[2], assets[tool]);
-  appendFileSync(process.env.SETUP_TEST_INSTALLS, JSON.stringify({ agent: tool, args: [args[3].replace(/(amd64|arm64)/, "ARCH")] }) + "\\n");
+  if (process.env.SETUP_TEST_EXPIRED_REDIRECT === "1") {
+    if (!requested.search) process.exit(22);
+    assert.match(requested.search, /^[?]download=[0-9]+$/);
+  } else {
+    assert.equal(requested.search, "");
+  }
+  writeFileSync(args[2], process.env.SETUP_TEST_CORRUPT_ASSET === tool ? "wrong release bytes" : assets[tool]);
+  appendFileSync(process.env.SETUP_TEST_INSTALLS, JSON.stringify({ agent: tool, args: [pinnedUrl.replace(/(amd64|arm64)/, "ARCH")] }) + "\\n");
 }
 `, 0o755);
   write(path.join(stubs, "unzip"), `#!/usr/bin/env node
@@ -302,12 +310,18 @@ writeFileSync(path.join(prefix, "bin", name), "#!/usr/bin/env node\\nconsole.log
   run("bash", ["-o", "pipefail", "-c", 'curl -fsSL https://claude.ai/install.sh | bash']);
   run("bash", ["-o", "pipefail", "-c", 'curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh -s -- --release latest']);
   for (const agent of ["claude", "codex"]) assert.equal(run(path.join(home, ".local/bin", agent), ["--version"]), `${agent} 2.0.0`);
+  environment.SETUP_TEST_EXPIRED_REDIRECT = "1";
   const rerun = run("bash", [path.join(devcontainer, "setup-agents")]);
   assert.equal(installs().length, 2 * expectedInstalls.length + 2);
   assert.deepEqual(byAgent(installs().slice(-expectedInstalls.length)), expectedInstalls, "Reruns must not reapply an obsolete client pin");
   assert(rerun.includes("claude 2.0.0") && rerun.includes("codex 2.0.0"));
   assert(rerun.split("\n").includes(pluginVersion));
   verifyPreserved();
+  const corrupted = spawnSync("bash", [path.join(devcontainer, "setup-agents")], {
+    cwd: workspace, env: {...environment, SETUP_TEST_CORRUPT_ASSET: "render"}, encoding: "utf8", timeout: 30_000,
+  });
+  assert.equal(corrupted.status, 1);
+  assert.match(corrupted.stderr, /render\.zip has SHA-256 [0-9a-f]{64}, not the pinned/);
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }

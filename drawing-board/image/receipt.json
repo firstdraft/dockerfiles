@@ -1,27 +1,35 @@
 {
-  "format": "firstdraft.drawing-board-development-image/1",
+  "format": "firstdraft.drawing-board-development-image/2",
   "source": {
     "repository": "firstdraft/drawing-board",
-    "commit": "1488d6337847a0dfd7da9b7c11de895e81160421",
-    "tree": "4af88c915789dda2fa6d5e366e35f672981a5030",
-    "tag": "devcontainer-image-candidate-safe-1488d63"
+    "ref": "refs/heads/main",
+    "commit": "981e781cb77e60b8478a404bcb1456f2e9406bb7",
+    "tree": "0b07305413275ceb99e655c886b36a958f7d6db8"
+  },
+  "recipe": {
+    "repository": "firstdraft/dockerfiles",
+    "commit": "f7ba4dbd3ff038d326a415186968e03371776bb5",
+    "tree": "e59a667a831ebccd3a0fc7fdbd21bf8003a3c5a6"
   },
   "inputs": {
-    ".devcontainer/Dockerfile": "ff81e7bf2b56191d20d592429d29c1be30e0fabaffd9ae9f3c4f0f52e73cd480",
-    ".devcontainer/image/devcontainer.json": "5143f0ed66fd97b986b86f8be171516d194796ca3137f0a14d7580e0bb9bbe75",
-    ".devcontainer/image/devcontainer-lock.json": "9efc5a704e887e1c66679f574cfcb6d5eb9d0ff6b80e3fe3dffd9cbdc7db894b",
-    ".github/workflows/devcontainer-image.yml": "d442d1a1383fb470e5d3e6fa14f2a29b7b09b5dd33a44cfa93575c7467f806a7",
-    "script/devcontainer-image-smoke": "272260b7bbdbe61613e43ee3e73df2eaf3941442aaa6dc7a27a848d2da1e2134"
+    ".github/workflows/devcontainer-image.yml": "d28ea14cf1a4fb58e0ba36b785115d70d3f72538ac19c519f60b49f78cc24ee2",
+    "drawing-board/image/Dockerfile": "5a1b641bf68224435d9e73adc588911b088e90fed2d108453e36920670046acd",
+    "drawing-board/image/.devcontainer.json": "626aaf5ce0f4c7387dd13dd569a8b909cf828d6165421b042138d62002fee7bd",
+    "drawing-board/image/.devcontainer-lock.json": "0308491af2ed9565451ae5acbd151cebda6f42256db8c1e1f4de8bc865a43b82",
+    "drawing-board/image/action.yml": "09a877ef61e319af11acdb7df37d9d64014dc371549b13b3ec62dc9ec6680f44",
+    "drawing-board/image/verify/action.yml": "c10d63ef0da023ee91dec5c24d0ebb142dc670f36cb1dc64b99c7a62b4ad48ad",
+    "drawing-board/script/devcontainer-image-smoke": "b16ccfe7343c94bea6fef56214d50efcd064df7be9526f6672dc8b6094866235"
   },
   "publication": {
-    "workflow_run": 33320822128,
-    "build_job": 99282366552,
-    "verify_job": 99284135796,
+    "workflow_run": 46513778683,
+    "workflow_attempt": 2,
+    "build_job": 142185403446,
+    "verify_job": 142192820203,
     "package": "ghcr.io/firstdraft/drawing-board-workspace",
-    "manifest": "sha256:06602be5cc829d5142c12b06c505dbf8353a3ade6751ca4bf01a785ea2c3e6e3",
+    "manifest": "sha256:bd687517bba9cfb91de62ddbf3f415f41096ec5c66a0bf56b6bf10ab116397cc",
     "platforms": {
-      "linux/amd64": "sha256:1c8a08347080623ce27daf13651327142eee2ac163907430614869435db2fdae",
-      "linux/arm64": "sha256:0d09a17e7618d69bc2fa1c57754cbb0453363a19f061686f517efceee59bde10"
+      "linux/amd64": "sha256:3d4e6f23756e053b4bcddf59999e97581ee871a64c3ed7a72b98a7869dec7839",
+      "linux/arm64": "sha256:cb90a7fee5eb86af1998c1ec4da3398ca446c612492aafc0b7b4ba8b2206d871"
     },
     "visibility": "public",
     "anonymous_pull": "passed",
@@ -33,7 +41,8 @@
         "locked_feature_ids_present_once_in_metadata": true,
         "no_command_stays_running": true,
         "official_sshd_feature_starts_key_only_listener": true,
-        "postgresql_client": "18.6",
+        "ruby": "4.0.10",
+        "postgresql_client": "18.7",
         "psql_major": 18,
         "pg_dump_major": 18
       },
@@ -42,7 +51,13 @@
         "runtime": "not_observed"
       }
     },
-    "workflow_log_sha256": "8c538bf40f5fa2fc6ead4b4f96afcfb779a0ec429e22c49b74d0df3fb0eb224d"
+    "workflow_log_sha256": "c569ec95809c5cfeb7b9a438f7c3754e1f9af960ba851a4b0b957fcaa0b54b66",
+    "comparison_codespace": {
+      "commit": "6fb0694dfca90c41b326668435ed691b47de2ab6",
+      "prebuild": false,
+      "ruby": "4.0.10",
+      "node": "24.18.0"
+    }
   },
   "policy": {
     "ssh": {
