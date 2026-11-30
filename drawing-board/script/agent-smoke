@@ -26,8 +26,20 @@ if command -v firstdraft >/dev/null; then
   echo "A firstdraft command is on the plain PATH; nothing but the plugin may install the CLI." >&2
   exit 1
 fi
-compile_help="$(bash "$HOME/.workshop/firstdraft.sh" plan compile --help)"
-grep -F -- "--output" <<<"$compile_help" >/dev/null
+
+# The Board's AGENTS.md compiles into ./application with --output and reviewed Screens with --revision. Each agent
+# runs the CLI bundled in its own copy of the plugin, so each copy must offer both.
+require_compile_options() {
+  local option
+  for option in --output --revision; do
+    if ! grep -Fq -- "$option" <<<"$2"; then
+      echo "$1's installed First Draft CLI lacks plan compile $option, which the Board's AGENTS.md uses." >&2
+      exit 1
+    fi
+  done
+}
+claude_compile_help="$(bash "$HOME/.workshop/firstdraft.sh" plan compile --help)"
+require_compile_options Claude "$claude_compile_help"
 
 # Claude Code updates a third-party catalog's plugins only when its settings entry turns autoUpdate on.
 jq -e '.extraKnownMarketplaces["firstdraft-skills"].autoUpdate == true' \
@@ -36,7 +48,7 @@ jq -e '.extraKnownMarketplaces["firstdraft-skills"].autoUpdate == true' \
 # Each agent discovers the plugin's Skill from its own installed copy, without a sign-in or model turn.
 claude plugin details firstdraft@firstdraft-skills |
   grep -E '^ *Skills \([0-9]+\) +(.*, )?create-full-stack-app(,|$)' >/dev/null
-codex debug prompt-input "Describe the available First Draft Skills." | node -e '
+codex_skill="$(codex debug prompt-input "Describe the available First Draft Skills." | node -e '
   const input = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
   const text = input.flatMap((item) => item.content ?? []).map((content) => content.text ?? "").join("\n");
   const roots = new Map([...text.matchAll(/^- `(r\d+)` = `([^`]+)`$/gm)].map((match) => [match[1], match[2]]));
@@ -50,7 +62,10 @@ codex debug prompt-input "Describe the available First Draft Skills." | node -e 
     console.error("Codex must list firstdraft:create-full-stack-app once, from the installed plugin: " + (file || "missing"));
     process.exit(1);
   }
-  console.log("Codex Skill: firstdraft:create-full-stack-app from " + file);
-'
+  process.stdout.write(file);
+')"
+echo "Codex Skill: firstdraft:create-full-stack-app from $codex_skill"
+codex_compile_help="$(sh "$(dirname "$codex_skill")/scripts/firstdraft.sh" plan compile --help)"
+require_compile_options Codex "$codex_compile_help"
 
 echo "Agent installation smoke passed (no sign-in or model turn)."
