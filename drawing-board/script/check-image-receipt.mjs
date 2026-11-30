@@ -4,6 +4,7 @@ import childProcess from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import {fileURLToPath} from "node:url";
+import {parseEnv} from "node:util";
 
 const imageRoot = fileURLToPath(new URL("../image/", import.meta.url));
 const receiptPath = imageRoot + "receipt.json";
@@ -33,22 +34,9 @@ const expectedInputPaths = [
   "script/devcontainer-image-smoke",
 ].sort();
 required(JSON.stringify(Object.keys(receipt.inputs ?? {}).sort()) === JSON.stringify(expectedInputPaths), "The development-image receipt must bind the exact reviewed source inputs.");
-for (const [sourcePath, localPath] of [
-  [".devcontainer/Dockerfile", "Dockerfile"],
-  [".devcontainer/image/devcontainer-lock.json", ".devcontainer-lock.json"],
-]) {
-  const actual = crypto.createHash("sha256").update(fs.readFileSync(imageRoot + localPath)).digest("hex");
-  required(actual === receipt.inputs[sourcePath], `The development-image receipt does not match ${localPath}.`);
+for (const inputHash of Object.values(receipt.inputs)) {
+  required(/^[0-9a-f]{64}$/.test(inputHash), "Each image input needs a SHA-256 digest.");
 }
-const configuration = JSON.parse(fs.readFileSync(imageRoot + ".devcontainer.json", "utf8"));
-required(configuration.build.dockerfile === "Dockerfile" && configuration.build.context === ".",
-  "The relocated image build must use its own directory.");
-// Only path relocation changes the recipe; the historical source is verified below.
-const originalConfiguration = fs.readFileSync(imageRoot + ".devcontainer.json", "utf8")
-  .replace('"dockerfile": "Dockerfile"', '"dockerfile": "../Dockerfile"')
-  .replace('"context": "."', '"context": "../.."');
-required(crypto.createHash("sha256").update(originalConfiguration).digest("hex") ===
-  receipt.inputs[".devcontainer/image/devcontainer.json"], "The relocated image recipe changed beyond its paths.");
 
 required(receipt.publication?.package === "ghcr.io/firstdraft/drawing-board-workspace", "The receipt must use the corrected workspace-image package.");
 required(Number.isSafeInteger(receipt.publication?.workflow_run) && receipt.publication.workflow_run > 0, "The receipt must bind one workflow run.");
@@ -111,6 +99,7 @@ const sourceObject = childProcess.spawnSync("git", ["cat-file", "-e", `${receipt
 if (sourceObject.status === 0) {
   const actualTree = childProcess.execFileSync("git", ["show", "-s", "--format=%T", receipt.source.commit], { encoding: "utf8" }).trim();
   required(actualTree === receipt.source.tree, "The development-image source tree does not match its commit.");
+  const versions = parseEnv(fs.readFileSync(".devcontainer/agent-versions.env", "utf8"));
   for (const path of expectedInputPaths) {
     const sourcePath = `${receipt.source.commit}:${path}`;
     const sourceEntry = childProcess.spawnSync("git", ["cat-file", "-e", sourcePath]);
@@ -118,6 +107,14 @@ if (sourceObject.status === 0) {
     const sourceBytes = childProcess.execFileSync("git", ["show", sourcePath]);
     const sourceSha256 = crypto.createHash("sha256").update(sourceBytes).digest("hex");
     required(sourceSha256 === receipt.inputs[path], `The development-image receipt does not match ${path} at its source commit.`);
+    if (path === ".devcontainer/Dockerfile") {
+      required(sourceBytes.toString().split("\n").includes(`ARG RUBY_VERSION=${versions.FOUNDATION_RUBY_VERSION}`),
+        "The template Ruby pin must match the Dockerfile of its published image.");
+    }
+    if (path === ".devcontainer/image/devcontainer.json") {
+      const nodeVersion = JSON.parse(sourceBytes).features["ghcr.io/devcontainers/features/node:1"].version;
+      required(nodeVersion === versions.FOUNDATION_NODE_VERSION, "The template Node pin must match its published image.");
+    }
   }
 } else {
   required(requireSourceCommit !== "1", "The development-image source commit is required but absent from this checkout.");

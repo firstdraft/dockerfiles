@@ -153,6 +153,14 @@ socket.on("data", (chunk) => {
 });
 NODE
 
+expected_ruby="$(sed -nE 's/^ARG RUBY_VERSION=([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' "${repo_root}/../image/Dockerfile")"
+ruby_version="$(docker exec "${container}" ruby -e 'print RUBY_VERSION')"
+[[ -n "${expected_ruby}" && "${ruby_version}" == "${expected_ruby}" ]] || {
+  echo "The published image uses Ruby ${ruby_version}, expected ${expected_ruby} from its Dockerfile." >&2
+  exit 1
+}
+echo "Ruby ${ruby_version} passed."
+
 psql_version="$(docker exec "${container}" psql --version)"
 pg_dump_version="$(docker exec "${container}" pg_dump --version)"
 printf '%s\n%s\n' "${psql_version}" "${pg_dump_version}"

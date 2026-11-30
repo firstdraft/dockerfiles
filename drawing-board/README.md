@@ -31,15 +31,15 @@ release the workspace dependency early. Keep the existing five-second cadence; t
 saves about four seconds locally but adds sustained polling, and Codespaces rejected the startup-only interval.
 See the [follow-up startup measurements](docs/STARTUP_FOLLOWUP.md).
 
-The template itself does not contain generated application source. For the internal alpha, Drawing Board's
-`AGENTS.md` selects explicit `--output .` approval: the application replaces the workspace layout, original material
-moves under `.firstdraft/design/`, and the same Git repository holds both. The primary **Use this template → Open in a
+Drawing Board's workshop uses the installed Skill's current-folder Compile after the user approves the review.
+Projects with published Screens pass the current approved revision. The application replaces the workspace layout,
+original material moves under `.firstdraft/design/`, and the same Git repository holds both. The primary **Use this template → Open in a
 codespace** route starts without a remote. Inspect and commit the staged baseline, then publish it from VS Code or
 the [Codespaces publication API](https://github.com/firstdraft/drawing-board/blob/main/AGENTS.md#save-the-app-to-github) to the user's own private repository before
 setup or edits. Preserve and use an existing remote when the user chooses
 repository-first creation. Do not run the nested initializer or application smoke after root adoption, including their
-relocated copies. The optional `--output ./application` mode keeps an ignored, separate nested application. Its initializer remains
-a student tool; its optional `script/application-smoke` qualification runner lives here and is not needed by students. **Compile and publish through First Draft** selects the separate
+relocated copies. For Plan-only Projects, the optional `--output ./application` mode keeps an ignored, separate
+nested application. Its initializer remains a student tool; its optional `script/application-smoke` qualification runner lives here and is not needed by students. **Compile and publish through First Draft** selects the separate
 `--github` Publication mode; **Create GitHub repository** saves the existing workspace and does not Compile again.
 The accepted cross-repository sequence and its safety boundaries live in
 [DIRECT_COMPILATION_PLAN.md](docs/DIRECT_COMPILATION_PLAN.md).
@@ -218,10 +218,10 @@ The candidate workflow remains Board-owned and uses its existing package-write j
 and verification actions live here; they do not move a stable or `latest` tag. Keep verification in a separate job
 with `needs: build`, because `devcontainers/ci` pushes during the build job's post phase. No image was published
 during this relocation.
-The retained receipt describes the prior Board publication, not a build from this new location. Its historical
-source commit and blobs are still checked against Board Git history. The relocated Dockerfile and lockfile are
-byte-identical; the image configuration differs only in relative build paths. The receipt binds the source revision, source
-tree, workflow run, platforms, and manifest digest consumed by the template. The current receipt records both
+The consumed image's receipt binds its build inputs to the source commit, source tree, workflow run, platforms,
+and manifest digest. The August receipt verifies its build inputs against Drawing Board history. This directory
+holds the recipe for the next build. Its Ruby and locked Features can advance while the published template and its
+installation smoke keep using the recorded image. The current receipt records both
 anonymous access and the retained comparison Codespace as passed. That exact Codespace also proved that
 `script/selenium` resolves the Compose project from its runtime container identity; no speculative fallback was
 needed. The helper remains in use by `script/application-smoke` for the optional nested application and by
