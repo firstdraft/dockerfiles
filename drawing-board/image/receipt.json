@@ -3,33 +3,33 @@
   "source": {
     "repository": "firstdraft/drawing-board",
     "ref": "refs/heads/main",
-    "commit": "981e781cb77e60b8478a404bcb1456f2e9406bb7",
-    "tree": "0b07305413275ceb99e655c886b36a958f7d6db8"
+    "commit": "863c78d4a5a59e26904ba227df4bc96fb5d42ec8",
+    "tree": "35c21f89ba31c39820b2322e1729c9e6cb059986"
   },
   "recipe": {
     "repository": "firstdraft/dockerfiles",
-    "commit": "f7ba4dbd3ff038d326a415186968e03371776bb5",
-    "tree": "e59a667a831ebccd3a0fc7fdbd21bf8003a3c5a6"
+    "commit": "8d6a6f491c3d6a671fa9bc13f1c5416e51612ccc",
+    "tree": "a486a058c64d233ff126961acc319c36997ea262"
   },
   "inputs": {
-    ".github/workflows/devcontainer-image.yml": "d28ea14cf1a4fb58e0ba36b785115d70d3f72538ac19c519f60b49f78cc24ee2",
+    ".github/workflows/devcontainer-image.yml": "909333494a080ceaf4e81fa28d5113be0864dfa34e628c734199d598979551f0",
     "drawing-board/image/Dockerfile": "5a1b641bf68224435d9e73adc588911b088e90fed2d108453e36920670046acd",
-    "drawing-board/image/.devcontainer.json": "626aaf5ce0f4c7387dd13dd569a8b909cf828d6165421b042138d62002fee7bd",
+    "drawing-board/image/.devcontainer.json": "6e931ef984b98180f3dfab49729517952b080a3f8ac510a9a946480f18764c80",
     "drawing-board/image/.devcontainer-lock.json": "0308491af2ed9565451ae5acbd151cebda6f42256db8c1e1f4de8bc865a43b82",
     "drawing-board/image/action.yml": "09a877ef61e319af11acdb7df37d9d64014dc371549b13b3ec62dc9ec6680f44",
     "drawing-board/image/verify/action.yml": "c10d63ef0da023ee91dec5c24d0ebb142dc670f36cb1dc64b99c7a62b4ad48ad",
-    "drawing-board/script/devcontainer-image-smoke": "b16ccfe7343c94bea6fef56214d50efcd064df7be9526f6672dc8b6094866235"
+    "drawing-board/script/devcontainer-image-smoke": "95cb32635e3bfbb86dca2badb5140805b4e5b0c85fc75601cc8f9c8827b9bb0a"
   },
   "publication": {
-    "workflow_run": 46513778683,
-    "workflow_attempt": 2,
-    "build_job": 142185403446,
-    "verify_job": 142192820203,
+    "workflow_run": 46616738284,
+    "workflow_attempt": 1,
+    "build_job": 142535701276,
+    "verify_job": 142541672945,
     "package": "ghcr.io/firstdraft/drawing-board-workspace",
-    "manifest": "sha256:bd687517bba9cfb91de62ddbf3f415f41096ec5c66a0bf56b6bf10ab116397cc",
+    "manifest": "sha256:dddf6585a09d64ba7e5a165b5bb435af2c93cb6ec2756940b2ad1fbcb7951e5b",
     "platforms": {
-      "linux/amd64": "sha256:3d4e6f23756e053b4bcddf59999e97581ee871a64c3ed7a72b98a7869dec7839",
-      "linux/arm64": "sha256:cb90a7fee5eb86af1998c1ec4da3398ca446c612492aafc0b7b4ba8b2206d871"
+      "linux/amd64": "sha256:44daf40a6b6a812c0a2e2549a61b32019c0f7d1f9a3ad90282fd36542daa3044",
+      "linux/arm64": "sha256:a0837fc937d841cd9925ec9244f80e7e3f977f39afb6740dbd29512c9c8db3c3"
     },
     "visibility": "public",
     "anonymous_pull": "passed",
@@ -51,12 +51,12 @@
         "runtime": "not_observed"
       }
     },
-    "workflow_log_sha256": "c569ec95809c5cfeb7b9a438f7c3754e1f9af960ba851a4b0b957fcaa0b54b66",
+    "workflow_log_sha256": "451b893f78d97e53883b96dc819c61df710911bf30a805b6e26cbfb4b305bd33",
     "comparison_codespace": {
-      "commit": "6fb0694dfca90c41b326668435ed691b47de2ab6",
+      "commit": "633917d3c01e3fbea40d727935b9e6275ac19f92",
       "prebuild": false,
       "ruby": "4.0.10",
-      "node": "24.18.0"
+      "node": "24.22.3"
     }
   },
   "policy": {
