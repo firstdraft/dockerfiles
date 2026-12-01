@@ -153,7 +153,7 @@ required(!/^\s{6}selenium:\s*$/m.test(compose.split("  selenium:")[0]), "Seleniu
 required(compose.includes("selenium/standalone-chromium:4.47.0-20260808@sha256:1d3d834a2ce93f26cc0d0ae3c61abd189755b32649f5c356c6c5cf9502aa397e"), "Selenium must use the reviewed release and image digest.");
 required(!compose.split("  selenium:")[1].split("  postgres:")[0].includes("restart:"), "Selenium must remain stopped after a workspace restart until requested again.");
 required(dockerfile.includes("ARG RUBY_VERSION=4.0.10"), "The Drawing Board Ruby image must match generated Foundations.");
-required(imageConfiguration.features?.["ghcr.io/devcontainers/features/node:1"]?.version === "24.18.0", "The Drawing Board Node image must match generated Foundations.");
+required(imageConfiguration.features?.["ghcr.io/devcontainers/features/node:1"]?.version === "24.22.3", "The Drawing Board Node image must match generated Foundations.");
 required(dockerfile.includes("ghcr.io/rails/devcontainer/images/ruby:$RUBY_VERSION@sha256:e2833c30003e96c81b35c7eefa48bc34f50f4002790d76ffae5e80f33348b34f"), "Use the reviewed Rails Dev Container image digest.");
 required(!dockerfile.includes("apt-get install") && !dockerfile.includes("openssh-server"), "OpenSSH lifecycle must remain owned by the maintained sshd Feature.");
 required(!dockerfile.includes("ENTRYPOINT"), "The Dockerfile must not replace the maintained Feature entrypoint chain.");
