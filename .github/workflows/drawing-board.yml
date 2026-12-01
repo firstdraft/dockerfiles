@@ -11,7 +11,7 @@ on:
       candidate:
         description: Exact firstdraft/drawing-board commit to qualify
         required: true
-        default: 6fb0694dfca90c41b326668435ed691b47de2ab6
+        default: 633917d3c01e3fbea40d727935b9e6275ac19f92
 
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
       - name: Select the exact template candidate
         id: candidate
         env:
-          CANDIDATE: ${{ inputs.candidate || '6fb0694dfca90c41b326668435ed691b47de2ab6' }}
+          CANDIDATE: ${{ inputs.candidate || '633917d3c01e3fbea40d727935b9e6275ac19f92' }}
         run: |
           [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ ]]
           echo "sha=$CANDIDATE" >> "$GITHUB_OUTPUT"
